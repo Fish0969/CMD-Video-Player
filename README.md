@@ -5,7 +5,8 @@
  
   **There are 3 tests that you can try or you can add your own because the whole script is open source**
 ## Screenshots
-
+Screenshot from [Morevna Episode 3](https://commons.wikimedia.org/wiki/File:Morevna_Episode_3.0.2_%28English%29.webm) 
+![Morenva Episode 3](images/motoros.png)
 ![Blossom flower](images/blossom.png)
 ![Anime eye](images/animeeye.png)
 ![Earth](images/earth.png)
@@ -23,19 +24,42 @@
 ## How to run it
 - **Windows, [Node.js](https://nodejs.org) 18 or newer is required for this program to work.**
 - **[FFmpeg](https://ffmpeg.org) is required if you want to play your own videos in CMD.**
+-1. Download the program Code --> Download Zip --> Unzip 
 0. If Node.js or FFmpeg is not installed open setup.cmd and it will install the selected ones in the projects own folder.
 1. Open the downloaded folder
 2. Open **open-cmd.cmd** if you want to test or **play.cmd** if you want to drop a video file to play
 3. For a test type: **`test blossom`** / **`test eye`** / **`test earth`**
-4. For your own videos write `play video C:\Path\To\Your\File.mp4`(if there is a space in your file place for example: play video "C:\My Movies\film.mp4" you need to write it between "2 commas") or `play video yourfilename` and the script searches your pc for that file to find it 
+4. For your own videos write `play video "C:\Path\To\Your\File.mp4"` or `play video yourfilename` and the script searches your pc for that file to find it 
 5. For better resolution press **F11** or **CTRL + MINUS(-)** or **CTRL + scrollwheel up/down** for better resolution and graphics. Although it is scalable but the more you scale it down the graphics will be less good.
-6. 
+
+## Controls
+
+| Key | Action |
+|---|---|
+| Space | Pause / play |
+| Left arrow / Right arrow | 10 seconds back / forward |
+| Page Down / Page Up | 1 minute back / forward |
+| Up arrow / Down arrow | Volume up / down |
+| Mouse wheel | Volume up / down |
+| M | Mute |
+| R | Restart |
+| Q or Esc | Quit |
+| Move the mouse | Show the time bar |
+| Click or drag on the time bar | Jump to that part |
+| Ctrl + mouse wheel | Zoom in / out |
+| F11 | Full screen |
+
+In the test animations only Space, R, Q, Esc, F11 and Ctrl + mouse wheel work.
 
 ## How it was made
+**This program was made in [Node.js](https://nodejs.org), Javascript and [FFmpeg](https://ffmpeg.org)**
 
+**The most difficult part was to get the audios right**
+
+**I honestly think that AI is capable of so much things and the only limit is your imagination.**
 ## AI disclosure
 
-- **This readme is completely handwritten, AI only helped me build this layout.**
+- **AI only helped me build this layout for the readme and wrote controls.**
 - **The idea of this script was mine**
 - **The program code is ~99.9% made with AI. I only changed some colours or some setting in it because i don't really understand JavaScript**
 - **The test animations were my idea claude only built the code for it**
@@ -46,4 +70,5 @@
 - [NASA Earth Observatory, Blue Marble](https://visibleearth.nasa.gov/collection/1484/blue-marble) 
 - [Node.js](https://nodejs.org)
 - [FFmpeg](https://ffmpeg.org)
+- [Morevna Project](https://morevnaproject.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - Me (Fish0969)
