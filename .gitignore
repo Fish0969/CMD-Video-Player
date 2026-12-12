@@ -12,3 +12,7 @@ Thumbs.db
 
 # Videók kipróbáláshoz
 videos/
+.video-cache.json
+
+# A setup.cmd ide tölti le a Node.js-t és az FFmpeget
+tools/

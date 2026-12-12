@@ -58,8 +58,10 @@ function surface(canvas, view, points, columns, paint) {
 function petal(canvas, view, flower, options) {
   const { angle, open, length, width, layer, stops, covered = 0, notch = 0, flat = 1 } = options;
   const { base, axis, side, front, size, time } = flower;
-  const rows = 13;
-  const columns = 11;
+  // Bigger pictures need finer petals, otherwise their corners show.
+  const detail = clamp((size * view.size - 40) / 80);
+  const rows = 13 + Math.round(9 * detail);
+  const columns = 11 + 2 * Math.round(7 * detail);
   const points = [];
   const flutter = 0.035 * open * Math.sin(time * 1.7 + angle * 2 + layer);
 
@@ -166,8 +168,9 @@ function drawFlower(canvas, view, { base, size, bloom, nod, lean, time, turn }) 
 
 function blob(canvas, x, y, z, radius, color) {
   const corner = (a) => [x + Math.cos(a) * radius, y + Math.sin(a) * radius, z, ...color];
-  for (let i = 0; i < 6; i++) {
-    canvas.triangle([x, y, z, ...color], corner((i * TAU) / 6), corner(((i + 1) * TAU) / 6));
+  const sides = radius > 2.5 ? 14 : 6;
+  for (let i = 0; i < sides; i++) {
+    canvas.triangle([x, y, z, ...color], corner((i * TAU) / sides), corner(((i + 1) * TAU) / sides));
   }
 }
 

@@ -21,22 +21,6 @@ const unit = (v) => {
 };
 const SUN = unit([-0.62, 0.3, 0.74]);
 
-// Big cities as [latitude, longitude], for the lights on the night side.
-const CITIES = [
-  [47.5, 19], [48.9, 2.4], [51.5, -0.1], [40.4, -3.7], [41.9, 12.5], [52.5, 13.4], [55.8, 37.6], [41, 29],
-  [50.1, 14.4], [52.2, 21], [59.3, 18.1], [53.3, -6.3], [38, 23.7], [44.4, 26.1], [50.5, 30.5], [59.9, 30.3],
-  [45.5, 9.2], [41.4, 2.2], [50.9, 4.4], [53.5, 10], [30, 31.2], [6.5, 3.4], [-26.2, 28], [-33.9, 18.4],
-  [-1.3, 36.8], [-4.3, 15.3], [33.6, -7.6], [36.8, 3.1], [9, 38.7], [14.7, -17.4], [5.6, -0.2], [25.2, 55.3],
-  [24.7, 46.7], [35.7, 51.4], [33.3, 44.4], [32.1, 34.8], [24.9, 67], [28.6, 77.2], [19.1, 72.9], [13, 77.6],
-  [22.6, 88.4], [23.8, 90.4], [13.1, 80.3], [41.3, 69.2], [13.8, 100.5], [10.8, 106.7], [21, 105.8], [3.1, 101.7],
-  [1.4, 103.8], [-6.2, 106.8], [14.6, 121], [22.3, 114.2], [23.1, 113.3], [31.2, 121.5], [39.9, 116.4], [30.6, 104.1],
-  [37.6, 127], [35.7, 139.7], [34.7, 135.5], [43.1, 141.4], [25, 121.5], [-33.9, 151.2], [-37.8, 145], [-27.5, 153],
-  [-32, 115.9], [-36.8, 174.8], [40.7, -74], [42.4, -71.1], [38.9, -77], [41.9, -87.6], [43.7, -79.4], [45.5, -73.6],
-  [33.7, -84.4], [25.8, -80.2], [29.8, -95.4], [32.8, -96.8], [39.7, -105], [33.4, -112], [34.1, -118.2], [37.8, -122.4],
-  [47.6, -122.3], [49.3, -123.1], [19.4, -99.1], [20.7, -103.3], [23.1, -82.4], [4.7, -74.1], [10.5, -66.9], [-12, -77],
-  [-33.4, -70.7], [-34.6, -58.4], [-23.5, -46.6], [-22.9, -43.2], [-15.8, -47.9], [-8.1, -34.9], [-3.1, -60], [21.3, -157.9],
-];
-
 function loadMap() {
   const raw = inflateSync(readFileSync(new URL('../../assets/earth-1024x512.bin', import.meta.url)));
   const colors = new Float32Array(raw.length);
@@ -110,7 +94,7 @@ export function createEarth() {
         const d = Math.hypot(x, y);
         const i = py * width + px;
         if (d >= 1) {
-          const glow = Math.exp(-(d - 1) * 17) * clamp(0.55 + (x * SUN[0] + y * SUN[1]) * 0.75, 0.04);
+          const glow = Math.exp(-(d - 1) * 17) * clamp(0.7 + (x * SUN[0] + y * SUN[1]) * 0.3);
           if (glow > 0.02) air.push(i, glow);
           continue;
         }
@@ -126,27 +110,14 @@ export function createEarth() {
           i,
           lat: Math.asin(clamp(by, -1, 1)) / Math.PI,
           lon: Math.atan2(ax, bz) / TAU,
-          light: between(day, -0.12, 0.3) * (0.5 + 0.62 * Math.max(0, day)),
-          night: 1 - between(day, -0.16, 0.06),
-          rim: (1 - z) ** 2.6 * clamp(0.35 + day),
+          // Soft light from all around, so every side of the globe stays visible.
+          light: 0.72 + 0.38 * day,
+          rim: (1 - z) ** 2.6 * 0.8,
           shine,
         });
       }
     }
-    return { size: `${width}x${height}`, radius, cx, cy, pixels, air };
-  }
-
-  // Where a place is on screen, or null when it is on the far side.
-  function project(lat, lon, turn) {
-    const a = (lat * Math.PI) / 180;
-    const b = (lon * Math.PI) / 180 - turn * TAU;
-    const bx = Math.cos(a) * Math.sin(b);
-    const by = Math.sin(a);
-    const bz = Math.cos(a) * Math.cos(b);
-    const ay = by * Math.cos(PITCH) - bz * Math.sin(PITCH);
-    const z = bz * Math.cos(PITCH) + by * Math.sin(PITCH);
-    if (z < 0.08) return null;
-    return [bx * Math.cos(TILT) + ay * Math.sin(TILT), ay * Math.cos(TILT) - bx * Math.sin(TILT), z];
+    return { size: `${width}x${height}`, pixels, air };
   }
 
   return {
@@ -179,19 +150,13 @@ export function createEarth() {
         const c = Math.min(255, Math.floor(v * 256)) * 512 + Math.floor(wrap(u - drift) * 512);
         const cloud = clouds[c] * 0.72;
         const glint = map.land[m] ? 0 : p.shine * 0.8 * (1 - cloud);
-        const light = p.light + 0.035;
+        const { light } = p;
         const i = p.i * 3;
         rgb[i] = mix(map.colors[m * 3], 0.92, cloud) * light + p.rim * 0.2 + glint;
         rgb[i + 1] = mix(map.colors[m * 3 + 1], 0.95, cloud) * light + p.rim * 0.5 + glint * 0.9;
         rgb[i + 2] = mix(map.colors[m * 3 + 2], 1, cloud) * light + p.rim * 0.95 + glint * 0.75;
       }
 
-      for (const [lat, lon] of CITIES) {
-        const p = project(lat, lon, turn);
-        if (!p) continue;
-        const night = 1 - between(p[0] * SUN[0] + p[1] * SUN[1] + p[2] * SUN[2], -0.16, 0.04);
-        if (night > 0.05) canvas.dot(globe.cx + p[0] * globe.radius, globe.cy - p[1] * globe.radius, 1, night * 0.85, night * 0.6, night * 0.22);
-      }
       canvas.toCharacters();
     },
   };

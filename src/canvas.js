@@ -44,21 +44,28 @@ function fillGlyph(brightness, col, row) {
   return FILL[Math.max(0, Math.min(FILL.length - 1, Math.round(at)))];
 }
 
+// Tiny letters are just dots of colour, so only the fullest ones are useful there.
+const FULL = [...'@#%&8BMW$QNR'].map((char) => char.charCodeAt(0));
+
 export class Canvas {
   constructor(cols, rows) {
     this.resize(cols, rows);
   }
 
-  resize(cols, rows) {
+  // With `tiny` every character is a single pixel. That is faster and looks the same, because
+  // nobody can see the shape of letters that small.
+  resize(cols, rows, tiny = false) {
     this.cols = cols;
     this.rows = rows;
-    this.width = cols * CELL_W;
-    this.height = rows * CELL_H;
+    this.tiny = tiny;
+    this.width = tiny ? cols : cols * CELL_W;
+    this.height = tiny ? rows : rows * CELL_H;
     const pixels = this.width * this.height;
     this.rgb = new Float32Array(pixels * 3);
     this.depth = new Float32Array(pixels);
     this.chars = new Uint8Array(cols * rows);
     this.colors = new Uint8Array(cols * rows * 3);
+    this.fulls = tiny ? Uint8Array.from({ length: cols * rows }, (_, i) => FULL[Math.floor(grain(i % cols, Math.floor(i / cols)) * FULL.length)]) : null;
   }
 
   clear() {
@@ -128,8 +135,25 @@ export class Canvas {
     }
   }
 
+  // For tiny letters: the colour alone carries the picture.
+  toFullCharacters() {
+    const { rgb, chars, colors, fulls } = this;
+    for (let cell = 0, p = 0; cell < chars.length; cell++, p += 3) {
+      const light = 0.45 * rgb[p] + 0.45 * rgb[p + 1] + 0.1 * rgb[p + 2];
+      chars[cell] = light < 0.05 ? SPACE : fulls[cell];
+      // Letters do not fill their whole cell, so make up for the gaps.
+      colors[p] = Math.min(255, rgb[p] * 400);
+      colors[p + 1] = Math.min(255, rgb[p + 1] * 400);
+      colors[p + 2] = Math.min(255, rgb[p + 2] * 400);
+    }
+  }
+
   // Turns the pixels into characters: the shape picks the letter, the pixels pick the colour.
   toCharacters() {
+    if (this.tiny) {
+      this.toFullCharacters();
+      return;
+    }
     const { cols, rows, width, rgb, chars, colors } = this;
     const light = new Float32Array(8);
     for (let row = 0; row < rows; row++) {
