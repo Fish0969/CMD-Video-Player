@@ -1,0 +1,11 @@
+# Titkok: ezek soha ne kerüljenek fel a GitHubra
+.env
+.env.*
+
+# Letöltött csomagok és build
+node_modules/
+dist/
+
+# Rendszerfájlok
+Thumbs.db
+.DS_Store
