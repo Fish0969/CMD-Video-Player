@@ -3,14 +3,12 @@ import { play } from './terminal.js';
 import { createBlossom } from './animations/blossom.js';
 import { createEarth } from './animations/earth.js';
 import { createEye } from './animations/eye.js';
-import { createRide } from './animations/ride.js';
 import { createVideo, findVideo, hasFfmpeg, listVideos } from './video.js';
 
 const animations = {
   blossom: createBlossom,
   earth: createEarth,
   eye: createEye,
-  ride: createRide,
 };
 
 const [name = '', ...rest] = process.argv.slice(2);

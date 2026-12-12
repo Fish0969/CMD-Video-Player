@@ -128,63 +128,6 @@ export class Canvas {
     }
   }
 
-  // Paints over one pixel, whatever was there.
-  put(x, y, r, g, b) {
-    const i = (y * this.width + x) * 3;
-    this.rgb[i] = r;
-    this.rgb[i + 1] = g;
-    this.rgb[i + 2] = b;
-  }
-
-  // Fills an outline given in pixels. `shade` darkens it towards its bottom.
-  polygon(path, [r, g, b], shade = 0) {
-    let top = Infinity;
-    let bottom = -Infinity;
-    for (const [, y] of path) {
-      top = Math.min(top, y);
-      bottom = Math.max(bottom, y);
-    }
-    const last = Math.min(this.height - 1, Math.floor(bottom - 0.5));
-    for (let y = Math.max(0, Math.ceil(top - 0.5)); y <= last; y++) {
-      const crossings = [];
-      for (let i = 0, j = path.length - 1; i < path.length; j = i++) {
-        const [x1, y1] = path[j];
-        const [x2, y2] = path[i];
-        if (y1 <= y + 0.5 !== y2 <= y + 0.5) crossings.push(x1 + ((y + 0.5 - y1) / (y2 - y1)) * (x2 - x1));
-      }
-      crossings.sort((m, n) => m - n);
-      const light = 1 - shade * ((y + 0.5 - top) / (bottom - top)) ** 1.5;
-      for (let c = 0; c + 1 < crossings.length; c += 2) {
-        const end = Math.min(this.width - 1, Math.floor(crossings[c + 1] - 0.5));
-        for (let x = Math.max(0, Math.ceil(crossings[c] - 0.5)); x <= end; x++) {
-          this.put(x, y, r * light, g * light, b * light);
-        }
-      }
-    }
-  }
-
-  // A rounded bar between two pixels, going from one radius and colour to another.
-  capsule([ax, ay], [bx, by], ra, rb, from, to) {
-    const r = Math.max(ra, rb);
-    const x1 = Math.min(this.width - 1, Math.floor(Math.max(ax, bx) + r));
-    const y1 = Math.min(this.height - 1, Math.floor(Math.max(ay, by) + r));
-    const dx = bx - ax;
-    const dy = by - ay;
-    const length = dx * dx + dy * dy || 1;
-    for (let y = Math.max(0, Math.floor(Math.min(ay, by) - r)); y <= y1; y++) {
-      for (let x = Math.max(0, Math.floor(Math.min(ax, bx) - r)); x <= x1; x++) {
-        const px = x + 0.5 - ax;
-        const py = y + 0.5 - ay;
-        const t = Math.min(1, Math.max(0, (px * dx + py * dy) / length));
-        const ex = px - dx * t;
-        const ey = py - dy * t;
-        const radius = ra + (rb - ra) * t;
-        if (ex * ex + ey * ey > radius * radius) continue;
-        this.put(x, y, from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t, from[2] + (to[2] - from[2]) * t);
-      }
-    }
-  }
-
   // Turns the pixels into characters: the shape picks the letter, the pixels pick the colour.
   toCharacters() {
     const { cols, rows, width, rgb, chars, colors } = this;
