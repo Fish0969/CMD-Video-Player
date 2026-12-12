@@ -1,0 +1,12 @@
+{
+  "name": "cmd-video-player",
+  "version": "0.1.0",
+  "description": "Videos and animations in the terminal, drawn with coloured characters",
+  "type": "module",
+  "bin": {
+    "cmd-video-player": "src/cli.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

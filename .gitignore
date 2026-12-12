@@ -9,3 +9,6 @@ dist/
 # Rendszerfájlok
 Thumbs.db
 .DS_Store
+
+# Videók kipróbáláshoz
+videos/
