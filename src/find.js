@@ -12,8 +12,10 @@ const SKIP = new Set([
   'windows', 'program files', 'program files (x86)', 'programdata', 'appdata', 'node_modules',
   '$recycle.bin', 'system volume information', 'recovery', '$winreagent', 'steamapps', 'xboxgames',
   'riot games', 'epic games', 'curseforge', 'windowsapps', 'msocache', 'onedrivetemp',
+  'library', 'lost+found',
 ]);
-const isSkipped = (folder) => folder.startsWith('.') || SKIP.has(folder.toLowerCase());
+// The last one is the photo library of macOS, which is a folder too.
+const isSkipped = (folder) => folder.startsWith('.') || SKIP.has(folder.toLowerCase()) || folder.endsWith('.photoslibrary');
 
 const MOST_SUGGESTIONS = 10;
 // After looking through everything, trust that list for an hour.
@@ -41,10 +43,11 @@ function saveList(videos, completeAt) {
 // The likely places first, then every drive.
 function places() {
   const home = homedir();
-  const likely = ['Videos', 'Downloads', 'Desktop', 'Pictures', 'Documents'].map((folder) => join(home, folder));
+  const likely = ['Videos', 'Movies', 'Downloads', 'Desktop', 'Pictures', 'Documents'].map((folder) => join(home, folder));
   const drives = process.platform === 'win32'
     ? [...'CDEFGHIJKLMNOPQRSTUVWXYZ'].map((letter) => `${letter}:\\`)
-    : [home];
+    // USB sticks, other disks and shared folders show up here on macOS and Linux.
+    : [home, '/Volumes', '/media', '/run/media', '/mnt'];
   return [...likely, ...drives].filter((folder) => existsSync(folder));
 }
 
@@ -104,7 +107,7 @@ export async function searchComputer(wanted, isCancelled = () => false) {
       }
       if (performance.now() - shown > 200) {
         shown = performance.now();
-        if (live) process.stdout.write(`\r\x1b[KSearching ${parse(folder).root} ... ${found.size} videos seen (Ctrl + C to stop)`);
+        if (live) process.stdout.write(`\r\x1b[KSearching ${process.platform === 'win32' ? parse(folder).root : 'this computer'} ... ${found.size} videos seen (Ctrl + C to stop)`);
         await new Promise((resolve) => { setImmediate(resolve); });
         if (isCancelled()) {
           clearLine();

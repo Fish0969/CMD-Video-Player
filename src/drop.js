@@ -1,7 +1,7 @@
 // The start screen: drop a video into the window, or type its name.
 
 import { listen } from './keyboard.js';
-import { cleanPath, isDroppedPath } from './terminal.js';
+import { BLACK, cleanPath, isDroppedPath } from './terminal.js';
 
 const ESC = '\x1b[';
 const TITLE = 'CMD VIDEO PLAYER';
@@ -20,10 +20,10 @@ export function askForVideo(message = '') {
       const rows = stdout.rows || 24;
       const lines = [TITLE, '', ...HELP, '', ...(message ? [...message.split('\n'), ''] : [])];
       const top = Math.max(1, Math.floor((rows - lines.length - 1) / 2));
-      let out = `${ESC}2J`;
+      let out = `${BLACK}${ESC}2J`;
       lines.forEach((line, i) => {
         const text = line.slice(0, cols - 1);
-        const color = i === 0 ? '38;2;255;120;170' : i < HELP.length + 3 ? '97' : '93';
+        const color = i === 0 ? '38;5;211' : i < HELP.length + 3 ? '97' : '93';
         out += `${ESC}${top + i};${Math.max(1, Math.floor((cols - text.length) / 2))}H${ESC}${color}m${text}`;
       });
       out += `${ESC}${top + lines.length};${Math.max(1, Math.floor(cols / 2) - 20)}H${ESC}97m> ${typed.slice(-(cols - 4))}`;

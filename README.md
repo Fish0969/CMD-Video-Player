@@ -21,16 +21,38 @@ Screenshot from [Morevna Episode 3](https://commons.wikimedia.org/wiki/File:More
  - Eye: **`test eye`**
  - Earth: **`test earth`**
 
-## How to run it
-- **Windows, [Node.js](https://nodejs.org) 18 or newer is required for this program to work.**
+## How to run it on Windows
+- **[Node.js](https://nodejs.org) 18 or newer is required for this program to work.**
 - **[FFmpeg](https://ffmpeg.org) is required if you want to play your own videos in CMD.**
--1. Download the program Code --> Download Zip --> Unzip 
+
+- Download the program Code --> Download Zip --> Unzip 
 0. If Node.js or FFmpeg is not installed open setup.cmd and it will install the selected ones in the projects own folder.
 1. Open the downloaded folder
 2. Open **open-cmd.cmd** if you want to test or **play.cmd** if you want to drop a video file to play
 3. For a test type: **`test blossom`** / **`test eye`** / **`test earth`**
-4. For your own videos write `play video "C:\Path\To\Your\File.mp4"` or `play video yourfilename` and the script searches your pc for that file to find it 
+4. For your own videos write `play video "C:\Path\To\Your\File.mp4"` or `play video yourfilename` and the script searches your pc for that file to find it. 
 5. For better resolution press **F11** or **CTRL + MINUS(-)** or **CTRL + scrollwheel up/down** for better resolution and graphics. Although it is scalable but the more you scale it down the graphics will be less good.
+- **The programs commands are the same for all operating system**
+## How to run it on Linux
+- **[Node.js](https://nodejs.org) 18 or newer is required for this program to work.**
+- **[FFmpeg](https://ffmpeg.org) is required if you want to play your own videos in the Terminal.**
+1. Download the .run file
+2. Open terminal in the folder you downloaded it `bash cmd-video-player-linux.run`
+3. At first it will ask what to download (1 = both)
+4. For a test type `test blossom`
+
+- **To uninstall type in Terminal: `~/.local/share/cmd-video-player`**
+- **The programs commands are the same for all operating system**
+## How to run it on MacOS
+- **[Node.js](https://nodejs.org) 18 or newer is required for this program to work.**
+- **[FFmpeg](https://ffmpeg.org) is required if you want to play your own videos in the Terminal.**
+1. Download the .tar.gz file then double-click to unzip
+2. Open Terminal and type `bash ~/Downloads/cmd-video-player/open-mac.command`
+3. Zoom Cmd and +/-
+- **The programs commands are the same for all operating system**
+
+## Camera
+- **You can view your camera through CMD using `camera` and choosing your camera, then `play camera`**
 
 ## Controls
 
@@ -54,7 +76,7 @@ In the test animations only Space, R, Q, Esc, F11 and Ctrl + mouse wheel work.
 ## How it was made
 **This program was made in [Node.js](https://nodejs.org), Javascript and [FFmpeg](https://ffmpeg.org)**
 
-**The most difficult part was to get the audios right**
+**The most difficult part was to get the resolutions right**
 
 **I honestly think that AI is capable of so much things and the only limit is your imagination.**
 ## AI disclosure
@@ -66,7 +88,7 @@ In the test animations only Space, R, Q, Esc, F11 and Ctrl + mouse wheel work.
 - **The test animations are made with AI code.**
 
 ## Credits
-- Claude used for coding
+- [Claude](https://claude.com/product/claude-code) used for coding
 - [NASA Earth Observatory, Blue Marble](https://visibleearth.nasa.gov/collection/1484/blue-marble) 
 - [Node.js](https://nodejs.org)
 - [FFmpeg](https://ffmpeg.org)

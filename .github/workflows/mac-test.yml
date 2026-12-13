@@ -1,0 +1,22 @@
+# Starts the player on real Macs after every push. The result is on the Actions page of GitHub.
+name: Mac test
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        # A Mac with an Apple chip and one with an Intel processor.
+        system: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tests/terminal-test.py

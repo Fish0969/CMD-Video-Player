@@ -16,3 +16,4 @@ videos/
 
 # A setup.cmd ide tölti le a Node.js-t és az FFmpeget
 tools/
+.camera-choice.txt

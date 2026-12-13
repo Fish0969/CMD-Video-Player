@@ -15,11 +15,11 @@ const MOST_FPS = 30;
 const LOOP_BELOW = 60;
 const BAR_SECONDS = 2.5;
 // From this many rows on, normal text is too small to read.
-const BIG_TEXT_ROWS = 100;
+export const BIG_TEXT_ROWS = 100;
 const WHITE = [255, 255, 255];
 const GRAY = [110, 110, 110];
 // Brightness for each colour value: nearly black becomes empty, and dark scenes get lighter.
-const LIFT = Float32Array.from({ length: 256 }, (_, v) => (Math.max(0, v - 14) / 241) ** 0.75);
+export const LIFT = Float32Array.from({ length: 256 }, (_, v) => (Math.max(0, v - 14) / 241) ** 0.75);
 const LIBRARY = fileURLToPath(new URL('../videos', import.meta.url));
 
 // Looks for a program without starting it.

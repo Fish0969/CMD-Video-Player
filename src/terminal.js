@@ -1,11 +1,18 @@
+import { fileURLToPath } from 'node:url';
 import { Canvas } from './canvas.js';
 import { listen } from './keyboard.js';
 
 const ESC = '\x1b[';
+const WINDOWS = process.platform === 'win32';
+// Terminals on Linux and macOS are often white or see-through, and the pictures need black.
+export const BLACK = WINDOWS ? '' : `${ESC}48;5;16m`;
+// The Terminal app of macOS only got all the colours recently, and says so in COLORTERM.
+const ALL_COLORS = /truecolor|24bit/.test(process.env.COLORTERM ?? '')
+  || !(process.env.TERM_PROGRAM === 'Apple_Terminal' || process.env.TERM === 'linux');
 // Full-screen programs normally get the mouse wheel as arrow keys (mode 1007).
 // Turning that off leaves Ctrl + wheel free for the terminal's own zoom.
 // Mode 2004 marks pasted text, which is how a dropped file arrives.
-const ENTER = `${ESC}?1049h${ESC}?1007l${ESC}?2004h${ESC}?25l${ESC}?7l${ESC}2J`;
+const ENTER = `${ESC}?1049h${ESC}?1007l${ESC}?2004h${ESC}?25l${ESC}?7l${BLACK}${ESC}2J`;
 const LEAVE = `${ESC}0m${ESC}?7h${ESC}?25h${ESC}?1049l`;
 const FRAME_MS = 1000 / 30;
 
@@ -26,7 +33,7 @@ const REGRIP_MS = 1200;
 const REGRIP_MOUSE_MS = 700;
 // Older versions of Node.js cannot read the wheel on Windows and would never let go of it.
 const [major, minor] = process.versions.node.split('.').map(Number);
-const CAN_READ_WHEEL = process.platform !== 'win32' || major > 24 || (major === 24 && minor >= 2);
+const CAN_READ_WHEEL = !WINDOWS || major > 24 || (major === 24 && minor >= 2);
 
 // Beyond this the picture is drawn with bigger dots instead of more detail.
 const MOST_DETAIL = 80000;
@@ -43,12 +50,24 @@ const SPECIAL_KEYS = {
 const KEY = /\x1b(?:\[[\d;?]*[A-Za-z~]|O[A-Z])|[^]/g;
 
 // Turns a dropped or pasted path into a plain one: no quotes, no line breaks.
-export const cleanPath = (text) => text.replace(/\x1b\[20[01]~/g, '').trim().replace(/^(["'])(.*)\1$/s, '$2').trim();
-export const isDroppedPath = (text) => /^\s*(?:\x1b\[200~)?\s*["']?(?:[a-z]:[\\/]|\\\\|\/[^\s/])/i.test(text) && text.length > 4;
+export function cleanPath(text) {
+  const path = text.replace(/\x1b\[20[01]~/g, '').trim();
+  if (/^file:\/\//i.test(path)) {
+    try {
+      return fileURLToPath(path);
+    } catch {
+      return path;
+    }
+  }
+  if (WINDOWS) return path.replace(/^(["'])(.*)\1$/s, '$2').trim();
+  // Other terminals write My\ Film.mp4 or 'My Film.mp4', just like a shell would want it.
+  return path.replace(/'([^']*)'|"([^"]*)"|\\(.)/gs, (_, single, double, escaped) => single ?? double ?? escaped);
+}
+export const isDroppedPath = (text) => /^\s*(?:\x1b\[200~)?\s*["']?(?:[a-z]:[\\/]|\\\\|\/[^\s/]|file:\/\/)/i.test(text) && text.length > 4;
 
 export function canPlay() {
   if (process.stdout.isTTY && process.stdin.isTTY) return true;
-  console.error('Run this in a terminal window, for example cmd.');
+  console.error(`Run this in a terminal window${WINDOWS ? ', for example cmd' : ''}.`);
   process.exitCode = 1;
   return false;
 }
@@ -58,6 +77,19 @@ function screenSize() {
   process.stdout._refreshSize?.();
   return [Math.max(1, process.stdout.columns || 80), Math.max(1, process.stdout.rows || 24)];
 }
+
+// The closest of the 256 colours that every terminal knows: a 6x6x6 cube and 24 grays.
+const LEVELS = [0, 95, 135, 175, 215, 255];
+const closest = (value) => (value < 48 ? 0 : value < 115 ? 1 : Math.round((value - 55) / 40));
+function simpleColor(r, g, b) {
+  const cube = [closest(r), closest(g), closest(b)];
+  const gray = Math.max(0, Math.min(23, Math.round(((r + g + b) / 3 - 8) / 10)));
+  const distance = (...color) => (color[0] - r) ** 2 + (color[1] - g) ** 2 + (color[2] - b) ** 2;
+  const shade = 8 + gray * 10;
+  if (distance(shade, shade, shade) < distance(...cube.map((i) => LEVELS[i]))) return 232 + gray;
+  return 16 + cube[0] * 36 + cube[1] * 6 + cube[2];
+}
+const penColor = (r, g, b) => (ALL_COLORS ? `${ESC}38;2;${r};${g};${b}m` : `${ESC}38;5;${simpleColor(r, g, b)}m`);
 
 // Sends only the characters that changed since the last frame.
 class Screen {
@@ -91,7 +123,7 @@ class Screen {
           && (char === 32 || (near(this.colors[c], r) && near(this.colors[c + 1], g) && near(this.colors[c + 2], b)))) continue;
         if (cursor !== cell || col === 0) out += `${ESC}${row + 1};${col + 1}H`;
         if (char !== 32 && !(pen && near(penR, r) && near(penG, g) && near(penB, b))) {
-          out += `${ESC}38;2;${r};${g};${b}m`;
+          out += penColor(r, g, b);
           pen = true;
           penR = r;
           penG = g;
@@ -164,7 +196,7 @@ export function play(createAnimation, { zoomLimit = true } = {}) {
         dot = Math.ceil(Math.sqrt(cells / (animation.mostDetail ?? MOST_DETAIL)));
         canvas.resize(Math.ceil(cols / dot), Math.ceil(rows / dot), Boolean(animation.tinyLetters) && cells > TINY);
         screen = new Screen(cells);
-        out = `${ESC}0m${ESC}2J`;
+        out = `${ESC}0m${BLACK}${ESC}2J`;
       }
       if (zoomLimit) {
         if (cells < ZOOM_STOP) holdWheel(false);
