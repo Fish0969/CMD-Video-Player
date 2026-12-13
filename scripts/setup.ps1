@@ -5,7 +5,8 @@
 param(
     [switch]$Yes,  # Download without asking.
     [string]$NodeBase = 'https://nodejs.org/dist/latest-v24.x',
-    [string]$FfmpegZip = 'https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip'
+    # The FFmpeg builds of gyan.dev, from GitHub because their own site is often overloaded.
+    [string]$FfmpegRelease = 'https://api.github.com/repos/GyanD/codexffmpeg/releases/latest'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -34,8 +35,15 @@ function Confirm-Download($name, $megabytes) {
     return $answer -match '^\s*y'
 }
 
+# Servers sometimes fail for a moment, so this tries again a few times.
 function Get-Text($url) {
-    $content = (Invoke-WebRequest -Uri $url -UseBasicParsing).Content
+    for ($try = 1; ; $try++) {
+        try { $content = (Invoke-WebRequest -Uri $url -UseBasicParsing).Content; break }
+        catch {
+            if ($try -ge 5) { throw 'The download page does not answer. Check your internet connection and try again later.' }
+            Start-Sleep -Seconds 2
+        }
+    }
     if ($content -is [byte[]]) { $content = [Text.Encoding]::ASCII.GetString($content) }
     return $content
 }
@@ -49,7 +57,7 @@ function Install-Program($name, $url, $sha256, $wanted) {
     if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -Force }
     New-Item -ItemType Directory -Force -Path $ready | Out-Null
     try {
-        & "$env:SystemRoot\System32\curl.exe" --fail --location --progress-bar --output $zip $url
+        & "$env:SystemRoot\System32\curl.exe" --fail --location --retry 5 --retry-delay 2 --progress-bar --output $zip $url
         if ($LASTEXITCODE -ne 0) { throw "The download failed. Check your internet connection and try again." }
 
         if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $sha256) {
@@ -84,8 +92,11 @@ function Install-Node {
 }
 
 function Install-Ffmpeg {
-    $sha256 = (Get-Text "$FfmpegZip.sha256").Trim().Substring(0, 64)
-    Install-Program 'ffmpeg' $FfmpegZip $sha256 @('ffmpeg.exe', 'ffplay.exe', 'LICENSE')
+    # GitHub knows the checksum of every file: "sha256:" and 64 characters.
+    $release = Get-Text $FfmpegRelease | ConvertFrom-Json
+    $file = $release.assets | Where-Object { $_.name -like 'ffmpeg-*-essentials_build.zip' } | Select-Object -First 1
+    if (-not $file -or $file.digest -notmatch '^sha256:([0-9a-f]{64})$') { throw 'Could not find the FFmpeg download.' }
+    Install-Program 'ffmpeg' $file.browser_download_url $Matches[1] @('ffmpeg.exe', 'ffplay.exe', 'LICENSE')
 }
 
 try {

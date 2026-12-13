@@ -25,7 +25,7 @@ Screenshot from [Morevna Episode 3](https://commons.wikimedia.org/wiki/File:More
 - **[Node.js](https://nodejs.org) 18 or newer is required for this program to work.**
 - **[FFmpeg](https://ffmpeg.org) is required if you want to play your own videos in CMD.**
 
-- Download the program Code --> Download Zip --> Unzip 
+- To download go to Release and download cmd-video-player-windows.zip 
 0. If Node.js or FFmpeg is not installed open setup.cmd and it will install the selected ones in the projects own folder.
 1. Open the downloaded folder
 2. Open **open-cmd.cmd** if you want to test or **play.cmd** if you want to drop a video file to play
@@ -36,17 +36,18 @@ Screenshot from [Morevna Episode 3](https://commons.wikimedia.org/wiki/File:More
 ## How to run it on Linux
 - **[Node.js](https://nodejs.org) 18 or newer is required for this program to work.**
 - **[FFmpeg](https://ffmpeg.org) is required if you want to play your own videos in the Terminal.**
-1. Download the .run file
+1. Download the .run file from the Release tab
 2. Open terminal in the folder you downloaded it `bash cmd-video-player-linux.run`
 3. At first it will ask what to download (1 = both)
 4. For a test type `test blossom`
 
-- **To uninstall type in Terminal: `~/.local/share/cmd-video-player`**
+- **To uninstall type in Terminal: `rm -rf ~/.local/share/cmd-video-player`**
 - **The programs commands are the same for all operating system**
 ## How to run it on MacOS
 - **[Node.js](https://nodejs.org) 18 or newer is required for this program to work.**
 - **[FFmpeg](https://ffmpeg.org) is required if you want to play your own videos in the Terminal.**
-1. Download the .tar.gz file then double-click to unzip
+- At first open it will ask what to download (1 = both)
+1. Download the .tar.gz file from the Release tab then double-click to unzip
 2. Open Terminal and type `bash ~/Downloads/cmd-video-player/open-mac.command`
 3. Zoom Cmd and +/-
 - **The programs commands are the same for all operating system**
