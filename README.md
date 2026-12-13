@@ -68,7 +68,7 @@ Screenshot from [Morevna Episode 3](https://commons.wikimedia.org/wiki/File:More
 | Q or Esc | Quit |
 | Move the mouse | Show the time bar |
 | Click or drag on the time bar | Jump to that part |
-| Ctrl + mouse wheel | Zoom in / out |
+| Ctrl + mouse wheel/+/- | Zoom in / out |
 | F11 | Full screen |
 
 In the test animations only Space, R, Q, Esc, F11 and Ctrl + mouse wheel work.
@@ -89,8 +89,8 @@ In the test animations only Space, R, Q, Esc, F11 and Ctrl + mouse wheel work.
 
 ## Credits
 - [Claude](https://claude.com/product/claude-code) used for coding
-- [NASA Earth Observatory, Blue Marble](https://visibleearth.nasa.gov/collection/1484/blue-marble) 
-- [Node.js](https://nodejs.org)
-- [FFmpeg](https://ffmpeg.org)
-- [Morevna Project](https://morevnaproject.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- [NASA Earth Observatory, Blue Marble](https://visibleearth.nasa.gov/collection/1484/blue-marble) Map for the `test earth`
+- [Node.js](https://nodejs.org) needed for the program to run
+- [FFmpeg](https://ffmpeg.org) for playing videos
+- [Morevna Project](https://morevnaproject.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for test showed at the top
 - Me (Fish0969)

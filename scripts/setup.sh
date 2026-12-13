@@ -59,16 +59,6 @@ fetch() {
   return 1
 }
 
-# The address of the newest FFmpeg for macOS leads to another one, and the checksum is next to that.
-final_address() {
-  local try
-  for try in 1 2 3 4 5; do
-    curl --fail --silent --head --location --output /dev/null --write-out '%{url_effective}' "$1" && return 0
-    sleep 1
-  done
-  return 1
-}
-
 sha256() {
   if has sha256sum; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d ' ' -f 1
 }
@@ -114,10 +104,14 @@ install_linux_ffmpeg() {
 }
 
 install_mac_ffmpeg() {
-  local program address checksum
+  local page="$work/page.txt" program address checksum
+  # The "latest" links of this site fail half of the time, but its front page always has the real
+  # addresses. Releases have a plain number like 9.1 there, and test versions do not.
+  fetch "$mac_ffmpeg/" "$page" || stop 'Could not find the FFmpeg download.'
   for program in ffmpeg ffplay; do
-    address="$(final_address "$mac_ffmpeg/redirect/latest/macos/$ffmpeg_cpu/release/$program.zip")" ||
-      stop 'Could not find the FFmpeg download.'
+    address="$(grep -oE "/download/macos/$ffmpeg_cpu/[0-9]+_[0-9.]+/$program\.zip" "$page" | head -n 1)"
+    [ -n "$address" ] || stop 'Could not find the FFmpeg download.'
+    address="$mac_ffmpeg$address"
     fetch "$address.sha256" "$work/$program.txt" || stop 'Could not find the FFmpeg download.'
     checksum="$(cut -c 1-64 "$work/$program.txt" | head -n 1)"
     download "$address" "$work/$program.zip" "$checksum"
