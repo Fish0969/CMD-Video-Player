@@ -3,9 +3,9 @@
  **The videos audio plays.**
  **You can watch long movies in CMD.**
  
-  **There are 3 tests that you can try or you can add your own because the whole script is open source**
+  **There are 3 tests that you can try.**
 ## Screenshots
-Screenshot from [Morevna Episode 3](https://commons.wikimedia.org/wiki/File:Morevna_Episode_3.0.2_%28English%29.webm) 
+Screenshot from [Morenva Episode 3](https://commons.wikimedia.org/wiki/File:Morevna_Episode_3.0.2_%28English%29.webm) 
 ![Morenva Episode 3](images/motoros.png)
 ![Blossom flower](images/blossom.png)
 ![Anime eye](images/animeeye.png)
@@ -93,5 +93,5 @@ In the test animations only Space, R, Q, Esc, F11 and Ctrl + mouse wheel work.
 - [NASA Earth Observatory, Blue Marble](https://visibleearth.nasa.gov/collection/1484/blue-marble) Map for the `test earth`
 - [Node.js](https://nodejs.org) needed for the program to run
 - [FFmpeg](https://ffmpeg.org) for playing videos
-- [Morevna Project](https://morevnaproject.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for test showed at the top
+- [Morevna Project](https://morevnaproject.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for test showed at the top and in the linux version
 - Me (Fish0969)
