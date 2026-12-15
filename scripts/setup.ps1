@@ -138,11 +138,11 @@ try {
 
     Write-Host ''
     if ($needsNode) {
-        Write-Host 'Nothing can run without Node.js. Start setup again when you want to get it.' -ForegroundColor Yellow
+        Write-Host 'Nothing can run without Node.js. Open player.cmd again when you want to get it.' -ForegroundColor Yellow
         exit 1
     }
     if ($needsFfmpeg) { Write-Host 'Ready for the tests! Try this: test eye' -ForegroundColor Cyan }
-    else { Write-Host 'Ready! Open play.cmd and drop a video into the window.' -ForegroundColor Cyan }
+    else { Write-Host 'Ready!' -ForegroundColor Cyan }
 } catch {
     Write-Host "`nSetup stopped: $($_.Exception.Message)" -ForegroundColor Red
     exit 1

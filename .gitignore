@@ -14,6 +14,6 @@ Thumbs.db
 videos/
 .video-cache.json
 
-# A setup.cmd ide tölti le a Node.js-t és az FFmpeget
+# A player.cmd ide tölti le a Node.js-t és az FFmpeget
 tools/
 .camera-choice.txt

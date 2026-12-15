@@ -72,7 +72,7 @@ export function canPlay() {
   return false;
 }
 
-function screenSize() {
+export function screenSize() {
   // Ask Windows for the live size: the resize event can arrive late there.
   process.stdout._refreshSize?.();
   return [Math.max(1, process.stdout.columns || 80), Math.max(1, process.stdout.rows || 24)];
@@ -142,7 +142,7 @@ class Screen {
 }
 
 // Plays an animation until it ends or the user quits. Resolves to { dropped } when another
-// file was dropped into the window, and to {} otherwise. Rejects when the animation fails.
+// file was dropped into the window, to { stopped: true } after Ctrl + C, and to {} otherwise. Rejects when the animation fails.
 // With `zoomLimit`, Ctrl + wheel stops before the letters get too small.
 export function play(createAnimation, { zoomLimit = true } = {}) {
   const { stdout } = process;
@@ -152,6 +152,9 @@ export function play(createAnimation, { zoomLimit = true } = {}) {
     let screen;
     let size = [0, 0];
     let dot = 1;
+    // How many letters fitted into the window before zooming, for animations with a `zoomOut`.
+    let unzoomed = 0;
+    const zoomStop = () => (animation.zoomOut ? Math.min(ZOOM_STOP, unzoomed * animation.zoomOut) : ZOOM_STOP);
     let holding = false;
     let freeSince = -Infinity;
     let paused = false;
@@ -190,7 +193,10 @@ export function play(createAnimation, { zoomLimit = true } = {}) {
       let out = '';
       const resized = cols !== size[0] || rows !== size[1];
       if (resized) {
-        if (zoomLimit && cells >= ZOOM_STOP && cells > size[0] * size[1]) holdWheel(true);
+        // While the program holds the wheel, only the window itself can have changed its size.
+        if (size[0] === 0) unzoomed = cells;
+        else if (holding) unzoomed *= cells / (size[0] * size[1]);
+        if ((zoomLimit || animation.zoomOut) && cells >= zoomStop() && cells > size[0] * size[1]) holdWheel(true);
         else if (size[0] > 0) freeSince = start;
         size = [cols, rows];
         dot = Math.ceil(Math.sqrt(cells / (animation.mostDetail ?? MOST_DETAIL)));
@@ -229,8 +235,8 @@ export function play(createAnimation, { zoomLimit = true } = {}) {
     };
 
     const press = (key) => {
-      if (key === 'q' || key === '\x03' || key === '\x1b') {
-        quit();
+      if (['q', '\x03', '\x1b', '\x7f', '\b'].includes(key)) {
+        quit({ stopped: key === '\x03' });
       } else if (animation.key?.(key)) {
         // The animation has its own use for this key.
       } else if (key === ' ') {
@@ -250,7 +256,7 @@ export function play(createAnimation, { zoomLimit = true } = {}) {
       }
       if (button & WHEEL && button & CTRL) {
         // Let the terminal zoom for a moment.
-        holdWheel(false);
+        if (!(animation.zoomOut && down && size[0] * size[1] >= zoomStop())) holdWheel(false);
         return;
       }
       let type = released ? 'up' : 'down';

@@ -18,7 +18,7 @@ for system in windows mac linux; do
   mkdir "$work/$system/$name/scripts"
 done
 cp ./*.cmd "$work/windows/$name/"
-cp scripts/setup.ps1 "$work/windows/$name/scripts/"
+cp scripts/*.ps1 "$work/windows/$name/scripts/"
 cp open-mac.command "$work/mac/$name/"
 cp open-linux.sh "$work/linux/$name/"
 for system in mac linux; do cp scripts/open.sh scripts/setup.sh scripts/shell.bash "$work/$system/$name/scripts/"; done

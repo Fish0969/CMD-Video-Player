@@ -1,12 +1,14 @@
 # CMD Video Player
- **This is a program where you can play videos in your own CMD with only characters.**
- **The videos audio plays.**
- **You can watch long movies in CMD.**
+ ### This is a program where you can play videos in your own CMD with only characters.
+
+ ### The videos audio plays.
+
+ ### You can watch long movies in CMD.
  
-  **There are 3 tests that you can try.**
+  ### There are 3 tests that you can try.
 ## Screenshots
-Screenshot from Morevna.[Morevna Episode 3](https://commons.wikimedia.org/wiki/File:Morevna_Episode_3.0.2_%28English%29.webm) 
-![Morenva Episode 3](images/motoros.png)
+[Screenshot from Morevna Episode 3](https://commons.wikimedia.org/wiki/File:Morevna_Episode_3.0.2_%28English%29.webm) 
+![Morevna Episode 3](images/motoros.png)
 ![Blossom flower](images/blossom.png)
 ![Anime eye](images/animeeye.png)
 ![Earth](images/earth.png)
@@ -17,32 +19,32 @@ Screenshot from Morevna.[Morevna Episode 3](https://commons.wikimedia.org/wiki/F
 
 ## Animations
  **There are currently 3 test animations**
- - Blossom: **`test blossom`**
- - Eye: **`test eye`**
- - Earth: **`test earth`**
+ - Blossom
+ - Eye
+ - Earth
 
 ## How to run it on Windows
 - **[Node.js](https://nodejs.org) 18 or newer is required for this program to work.**
 - **[FFmpeg](https://ffmpeg.org) is required if you want to play your own videos in CMD.**
 
 - To download go to Release and download cmd-video-player-windows.zip 
-0. If Node.js or FFmpeg is not installed open setup.cmd and it will install the selected ones in the projects own folder.
+0. If Node.js or FFmpeg is not installed open player.cmd and it will install the selected ones in the projects own folder.
 1. Open the downloaded folder
-2. Open **open-cmd.cmd** if you want to test or **play.cmd** if you want to drop a video file to play
-3. For a test type: **`test blossom`** / **`test eye`** / **`test earth`**
-4. For your own videos write `play video "C:\Path\To\Your\File.mp4"` or `play video yourfilename` and the script searches your pc for that file to find it. 
-5. For better resolution press **F11** or **CTRL + MINUS(-)** or **CTRL + scrollwheel up/down** for better resolution and graphics. Although it is scalable but the more you scale it down the graphics will be less good.
-- **The programs commands are the same for all operating system**
+2. Open **player.cmd**
+3. For a test press `1` and choose a test with number from 1-3
+4. For your own videos press 2 and then drop your videofile or type the name of your file and the program will find it
+5. For better resolution press **F11** or **CTRL + MINUS(-)** or **CTRL + scrollwheel up/down** for better resolution and graphics.
+The more you scale down the harder it will be for your pc to render and you may experience minor lags.
+
 ## How to run it on Linux
 - **[Node.js](https://nodejs.org) 18 or newer is required for this program to work.**
 - **[FFmpeg](https://ffmpeg.org) is required if you want to play your own videos in the Terminal.**
 1. Download the .run file from the Release tab
 2. Open terminal in the folder you downloaded it `bash cmd-video-player-linux.run`
-3. At first it will ask what to download (1 = both)
-4. For a test type `test blossom`
+3. At first open it will ask what to download (1 = both)
 
 - **To uninstall type in Terminal: `rm -rf ~/.local/share/cmd-video-player`**
-- **The programs commands are the same for all operating system**
+
 ## How to run it on MacOS
 - **[Node.js](https://nodejs.org) 18 or newer is required for this program to work.**
 - **[FFmpeg](https://ffmpeg.org) is required if you want to play your own videos in the Terminal.**
@@ -50,10 +52,10 @@ Screenshot from Morevna.[Morevna Episode 3](https://commons.wikimedia.org/wiki/F
 1. Download the .tar.gz file from the Release tab then double-click to unzip
 2. Open Terminal and type `bash ~/Downloads/cmd-video-player/open-mac.command`
 3. Zoom Cmd and +/-
-- **The programs commands are the same for all operating system**
+
 
 ## Camera
-- **You can view your camera through CMD using `camera` and choosing your camera, then `play camera`**
+- **You can view your camera by pressing 3 and then choosing your camera**
 
 ## Controls
 
@@ -65,8 +67,10 @@ Screenshot from Morevna.[Morevna Episode 3](https://commons.wikimedia.org/wiki/F
 | Up arrow / Down arrow | Volume up / down |
 | Mouse wheel | Volume up / down |
 | M | Mute |
+| C | Next Camer |
+| W/S  Up/Down arrow| Up/Down in the menu |
 | R | Restart |
-| Q or Esc | Quit |
+| Q or Esc or Backspace | Quit |
 | Move the mouse | Show the time bar |
 | Click or drag on the time bar | Jump to that part |
 | Ctrl + mouse wheel/+/- | Zoom in / out |

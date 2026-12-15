@@ -149,7 +149,7 @@ node_cpu=''
 case "$(uname -s)" in
   Linux) node_system=linux ;;
   Darwin) node_system=darwin ;;
-  *) stop 'This setup is for Linux and macOS. On Windows open setup.cmd.' ;;
+  *) stop 'This setup is for Linux and macOS. On Windows open player.cmd.' ;;
 esac
 case "$node_system $(uname -m)" in
   'linux x86_64') node_cpu=x64 ffmpeg_cpu=linux64 ;;
