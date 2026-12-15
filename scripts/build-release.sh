@@ -21,7 +21,7 @@ cp ./*.cmd "$work/windows/$name/"
 cp scripts/*.ps1 "$work/windows/$name/scripts/"
 cp open-mac.command "$work/mac/$name/"
 cp open-linux.sh "$work/linux/$name/"
-for system in mac linux; do cp scripts/open.sh scripts/setup.sh scripts/shell.bash "$work/$system/$name/scripts/"; done
+for system in mac linux; do cp scripts/open.sh scripts/setup.sh "$work/$system/$name/scripts/"; done
 
 # The Linux file brings a short clip, so "play video motoros" works right away. Videos are not in
 # the repository, so without one in the "videos" folder this part is skipped.

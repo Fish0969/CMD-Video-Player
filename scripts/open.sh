@@ -14,13 +14,9 @@ if ! bash "$PLAYER/scripts/setup.sh" --check; then
   echo
 fi
 
-if [ $# -gt 0 ]; then
-  command -v node >/dev/null 2>&1 || exit 1
-  [ "$1" = camera ] && set -- play camera choose
-  exec node "$PLAYER/src/cli.js" "$@"
+if ! command -v node >/dev/null 2>&1; then
+  # Keep the window open when a double click opened it.
+  read -r -p 'Press Enter to close. '
+  exit 1
 fi
-
-if command -v node >/dev/null 2>&1; then node "$PLAYER/src/cli.js" help; else echo 'Node.js is missing. Type: setup'; fi
-echo
-export BASH_SILENCE_DEPRECATION_WARNING=1
-exec bash --noprofile --rcfile "$PLAYER/scripts/shell.bash" -i
+exec node "$PLAYER/src/cli.js" "$@"

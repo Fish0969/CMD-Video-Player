@@ -15,15 +15,6 @@ const animations = {
   eye: createEye,
 };
 
-// player.cmd always passes "menu" first, and scripts/shell.bash passes "play" or "test".
-let [program = 'test', ...words] = process.argv.slice(2);
-
-// Smaller letters make a sharper picture, but not every terminal zooms with the wheel.
-const ZOOM_KEYS = {
-  win32: 'Ctrl + mouse wheel, or Ctrl and -',
-  darwin: 'Cmd and -',
-}[process.platform] ?? 'Ctrl and -  (in some terminals also Ctrl + mouse wheel)';
-
 // Everything that works while something is playing, for the menu.
 const PLAYING_KEYS = [
   [''],
@@ -41,27 +32,12 @@ const PLAYING_KEYS = [
   ['Q, Esc or Backspace', 'back to the menu'],
 ];
 
-function showTests() {
-  console.log('Test animations:');
-  for (const key of Object.keys(animations)) console.log(`  test ${key}`);
-}
-
-function showVideos() {
-  console.log('Your videos:');
-  console.log('  play                      then drop a video into the window');
-  console.log('  play video <name or file> for example: play video film');
-  for (const video of listVideos()) console.log(`  play video ${video}`);
-  console.log('\nYour webcam:');
-  console.log('  camera                    to choose your camera');
-  console.log('  play camera               to see it');
-}
-
 // Every problem is thrown as an Error: the menu shows it on its screen, otherwise it is printed.
 function fail(message) {
   throw new Error(message);
 }
 
-const GET_FFMPEG = process.platform === 'win32' ? 'Close this, open player.cmd again and let it download FFmpeg.' : 'Type this first: setup';
+const GET_FFMPEG = 'Close this, start the player again and let it download FFmpeg.';
 
 function notFound(wanted, suggestions) {
   if (!suggestions.length) return `No video called "${wanted}" was found on this computer.`;
@@ -78,7 +54,7 @@ async function playVideos(first) {
   for (;;) {
     if (!wanted) {
       if (!canPlay()) return undefined;
-      wanted = await askForVideo(message);
+      wanted = await askForVideo(message, listVideos());
       message = '';
       if (wanted === null) return undefined;
     }
@@ -130,13 +106,6 @@ async function chooseCamera(cameras) {
   return name;
 }
 
-// "play camera choose" only chooses, and "play camera" then shows the chosen one.
-// The window of open-linux.sh and open-mac.command also knows the short form "camera".
-async function setCamera() {
-  const name = await chooseCamera(await findCameras());
-  if (name) console.log(`Chosen: ${name}\nNow type: play camera`);
-}
-
 async function showCamera(cameras, name) {
   if (!name || !canPlay()) return;
   const { dropped } = await play(() => createCamera(cameras, cameras.indexOf(name)), { zoomLimit: false });
@@ -150,7 +119,7 @@ async function playCamera(wanted) {
   let name = cameras.find((camera) => camera === readChosenCamera());
   if (wanted) {
     name = cameras[Number(wanted) - 1] ?? cameras.find((camera) => camera.toLowerCase().includes(wanted.toLowerCase()));
-    if (!name) fail(`There is no camera "${wanted}". To see the list, type: play camera choose`);
+    if (!name) fail(`There is no camera "${wanted}". Open the menu to see the list.`);
   }
   await showCamera(cameras, name ?? (cameras.length === 1 ? cameras[0] : await chooseCamera(cameras)));
 }
@@ -206,39 +175,24 @@ async function showMenu() {
   }
 }
 
-async function run() {
-  if (program === 'menu') {
-    if (!words.length) return showMenu();
-    // "player test eye", "player camera" and "player film" skip the menu.
-    const known = words[0].toLowerCase();
-    if (known === 'test' || known === 'play') [program, ...words] = [known, ...words.slice(1)];
-    else program = 'play';
+// Without any words the menu opens. "test eye", "camera" and "film" go straight to one thing, and
+// so does a file that is dropped on player.cmd. "play" and "video" may be written before a name.
+async function run(words) {
+  const [first = '', ...rest] = words;
+  const word = first.toLowerCase();
+  if (!words.length || word === 'menu') return showMenu();
+  if (word === 'play' && rest.length) return run(rest);
+  if (word === 'camera') return playCamera(rest.join(' '));
+  if (word === 'test') {
+    const name = rest.join(' ').toLowerCase();
+    if (!Object.hasOwn(animations, name)) fail(`Test animations:\n${Object.keys(animations).map((key) => `  test ${key}`).join('\n')}`);
+    return playAnimation(animations[name]);
   }
-  const [first = ''] = words;
-  if (program === 'play' && first.toLowerCase() === 'camera') {
-    const wanted = words.slice(1).join(' ');
-    return wanted.toLowerCase() === 'choose' ? setCamera() : playCamera(wanted);
-  }
-  if (program === 'play') {
-    // Both "play video film" and "play film" work, and so does a file dropped on player.cmd.
-    return playVideos((first.toLowerCase() === 'video' ? words.slice(1) : words).join(' '));
-  }
-  if (program === 'help') {
-    showVideos();
-    console.log('');
-    showTests();
-    console.log(`\nSharper picture: zoom out with ${ZOOM_KEYS}`);
-    return undefined;
-  }
-  if (Object.hasOwn(animations, first.toLowerCase())) return playAnimation(animations[first.toLowerCase()]);
-  showTests();
-  if (first.toLowerCase() === 'video') fail(`\nFor videos use: play ${words.join(' ')}`);
-  if (first) fail(`\nThere is no test called "${first}".`);
-  return undefined;
+  return playVideos((word === 'video' || word === 'play' ? rest : words).join(' '));
 }
 
 try {
-  await run();
+  await run(process.argv.slice(2));
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

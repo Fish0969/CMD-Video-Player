@@ -22,7 +22,7 @@ TOOLS = os.path.join(ROOT, 'tools')
 LAUNCHER = os.path.join(ROOT, 'open-mac.command' if sys.platform == 'darwin' else 'open-linux.sh')
 # Only the programs of the system itself, so setup really has to bring the rest.
 PATH = '/usr/bin:/bin:/usr/sbin:/sbin'
-LEFT, LEAVE = '\x1b[D', '\x1b[?1049l'
+LEFT = '\x1b[D'
 failed = []
 
 
@@ -121,24 +121,11 @@ check('setup', setup.returncode == 0 and 'Ready!' in setup.stdout, '' if setup.r
 if failed:
     sys.exit(1)
 
-window = Terminal()
-start = window.wait_for('video player .*> $', 20)
-check('the window opens', 'play video' in plain(start) and 'video player' in plain(start))
-window.send('test -f /etc/hosts && echo still""works\r')
-check('the normal test command', 'stillworks' in plain(window.read(1.5)))
-
-for name in ('blossom', 'eye', 'earth'):
-    window.send(f'test {name}\r')
-    picture = window.read(5)
-    check(f'test {name}', drawn(picture), f'{len(picture)} characters sent')
-    window.send('q')
-    check('  q ends it', LEAVE in window.read(1.5))
-
 with tempfile.TemporaryDirectory() as folder:
     film = os.path.join(folder, "My Film's.mp4")
     subprocess.run([os.path.join(TOOLS, 'ffmpeg/ffmpeg'), '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=640x360:rate=25',
                     '-f', 'lavfi', '-i', 'anullsrc', '-t', '90', '-c:v', 'mpeg4', '-c:a', 'aac', film], check=True)
-    window.send(f'play video "{film}"\r')
+    window = Terminal(film)
     picture = window.read(8)
     check('a video', drawn(picture), '' if drawn(picture) else plain(picture)[-400:])
     print('      sound:', 'playing' if any('ffplay' in line for line in running()) else 'no sound device on this computer')
@@ -154,45 +141,43 @@ with tempfile.TemporaryDirectory() as folder:
     window.resize(160, 50)
     check('a bigger window', drawn(window.read(2)))
     window.send('q')
-    window.read(2)
+    check('q closes a video', window.closed())
     check('nothing keeps running', not running(), running() or '')
 
-    window.send('play\r')
-    check('the drop screen', 'Drag a video' in plain(window.read(2.5)))
-    window.send(re.sub(r"([ '])", r'\\\1', film) + ' ')
-    check('a dropped video', drawn(window.read(6)))
-    window.send('q')
-    window.read(2)
-    window.send('\x1b')
-    window.read(1)
+    menu = Terminal()
+    check('the menu opens', 'Webcam' in plain(menu.wait_for('Webcam', 15)))
+    menu.send('2')
+    check('2 opens the drop screen', 'Drag a video' in plain(menu.read(1.5)))
+    menu.send(re.sub(r"([ '])", r'\\\1', film) + ' ')
+    check('a dropped video', drawn(menu.read(6)))
+    menu.send('q')
+    check('q goes back to the drop screen', 'Drag a video' in plain(menu.read(2)))
+    menu.send('\x7f')
+    check('Backspace goes back to the menu', 'Webcam' in plain(menu.read(1)))
 
-window.send('camera\r')
-cameras = plain(window.wait_for(r'Which camera|No camera|setup', 15))
-check('the camera list answers', 'Which camera' in cameras or 'No camera' in cameras, cameras[-300:].strip())
-if 'Which camera' in cameras:
-    window.send('\x1b')
-    window.read(1)
-window.send('exit\r')
-check('the window closes', window.closed())
-
-menu = Terminal('menu')
-check('the menu opens', 'Webcam' in plain(menu.read(4)))
-menu.send('s')
-menu.read(0.5)
-menu.send('\x1b[A')
-menu.read(0.5)
-menu.send('\r')
+# "Your own video" is still chosen: one down and two up leads to the tests.
+for key in ('s', '\x1b[A', '\x1b[A', '\r'):
+    menu.send(key)
+    menu.read(0.4 if key != '\r' else 0)
 check('arrows and Enter open the tests', 'Blossom' in plain(menu.read(1)))
-menu.send('3')
-check('a number starts the eye', drawn(menu.read(4)))
-menu.send('\x7f')
-check('Backspace goes back to the tests', 'Blossom' in plain(menu.read(1.5)))
+for number, name in enumerate(('Blossom', 'Earth', 'Eye'), 1):
+    menu.send(str(number))
+    picture = menu.read(5)
+    check(f'the test {name}', drawn(picture), f'{len(picture)} characters sent')
+    menu.send('\x7f')
+    check('  Backspace ends it', 'Blossom' in plain(menu.read(1.5)))
+menu.resize(300, 90)
+check('big letters after zooming out', '█' in menu.read(1.5))
+menu.resize(120, 35)
+menu.read(1)
 menu.send('\x1b')
 check('Esc goes back to the menu', 'Webcam' in plain(menu.read(1)))
-menu.send('2')
-check('the menu opens the drop screen', 'Drag a video' in plain(menu.read(1.5)))
-menu.send('\x7f')
-check('Backspace goes back from there', 'Webcam' in plain(menu.read(1)))
+menu.send('3')
+cameras = plain(menu.wait_for(r'Which camera|No camera', 15))
+check('the webcam answers', 'Which camera' in cameras or 'No camera' in cameras, cameras[-200:].strip())
+if 'Which camera' in cameras:
+    menu.send('\x1b')
+    menu.read(1)
 menu.send('\x1b')
 check('Esc shows the pills', drawn(menu.read(2)))
 menu.send('2')

@@ -141,7 +141,7 @@ try {
         Write-Host 'Nothing can run without Node.js. Open player.cmd again when you want to get it.' -ForegroundColor Yellow
         exit 1
     }
-    if ($needsFfmpeg) { Write-Host 'Ready for the tests! Try this: test eye' -ForegroundColor Cyan }
+    if ($needsFfmpeg) { Write-Host 'Ready for the tests!' -ForegroundColor Cyan }
     else { Write-Host 'Ready!' -ForegroundColor Cyan }
 } catch {
     Write-Host "`nSetup stopped: $($_.Exception.Message)" -ForegroundColor Red

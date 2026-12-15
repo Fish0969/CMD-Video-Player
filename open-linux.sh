@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Opens a window with the commands play, camera, test and setup. Works on every Linux that has bash.
+# Opens the menu of CMD Video Player. Works on every Linux that has bash.
 #
-#   bash open-linux.sh                    opens the window
-#   bash open-linux.sh play video film    runs one command
+#   bash open-linux.sh                    opens the menu
+#   bash open-linux.sh test eye           goes straight to one thing
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # A double click in a file manager may start this without a terminal, so find one.

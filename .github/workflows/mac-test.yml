@@ -1,5 +1,5 @@
-# Starts the player on real Macs after every push. The result is on the Actions page of GitHub.
-name: Mac test
+# Starts the player on real Macs and on Linux after every push. The result is on the Actions page of GitHub.
+name: Mac and Linux test
 
 on:
   push:
@@ -9,12 +9,12 @@ permissions:
   contents: read
 
 jobs:
-  mac:
+  player:
     strategy:
       fail-fast: false
       matrix:
-        # A Mac with an Apple chip and one with an Intel processor.
-        system: [macos-latest, macos-15-intel]
+        # A Mac with an Apple chip, one with an Intel processor, and Linux.
+        system: [macos-latest, macos-15-intel, ubuntu-latest]
     runs-on: ${{ matrix.system }}
     timeout-minutes: 15
     steps:

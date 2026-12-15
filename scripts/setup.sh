@@ -207,9 +207,9 @@ if [ "$get_node$get_ffmpeg" ]; then
 fi
 
 if [ "$needs_node" ]; then
-  yellow 'Nothing can run without Node.js. Start setup again when you want to get it.'
+  yellow 'Nothing can run without Node.js. Start the player again when you want to get it.'
   exit 1
 fi
-if [ "$needs_ffmpeg" ]; then yellow 'Ready for the tests! Try this: test eye'
-else green 'Ready! Type play and drop a video into the window.'
+if [ "$needs_ffmpeg" ]; then yellow 'Ready for the tests!'
+else green 'Ready!'
 fi

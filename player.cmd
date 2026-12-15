@@ -11,7 +11,7 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-node "%~dp0src\cli.js" menu %*
+node "%~dp0src\cli.js" %*
 set "result=%errorlevel%"
 rem Keep the window open after an error when this was not started from a command window.
 if not "%result%"=="0" echo %cmdcmdline% | "%SystemRoot%\System32\find.exe" /i "%~nx0" >nul && pause

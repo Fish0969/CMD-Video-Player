@@ -22,6 +22,12 @@
  - Blossom
  - Eye
  - Earth
+ - There is also an animation on the quit screen from the Matrix.
+
+## Where to find the zip files
+
+1. Click on [Releases](https://github.com/Fish0969/CMD-Video-Player/tags) then choose the version you want to download
+2. Scroll down at the bottom and there will be the zipped files
 
 ## How to run it on Windows
 - **[Node.js](https://nodejs.org) 18 or newer is required for this program to work.**
@@ -66,8 +72,8 @@ The more you scale down the harder it will be for your pc to render and you may 
 | Page Down / Page Up | 1 minute back / forward |
 | Up arrow / Down arrow | Volume up / down |
 | Mouse wheel | Volume up / down |
-| M | Mute |
-| C | Next Camer |
+| M | Mute, Mirror the camera |
+| C | Next Camera |
 | W/S  Up/Down arrow| Up/Down in the menu |
 | R | Restart |
 | Q or Esc or Backspace | Quit |
@@ -76,7 +82,7 @@ The more you scale down the harder it will be for your pc to render and you may 
 | Ctrl + mouse wheel/+/- | Zoom in / out |
 | F11 | Full screen |
 
-In the test animations only Space, R, Q, Esc, F11 and Ctrl + mouse wheel work.
+In the test animations only Space, R, Q, Backspace, Esc, F11 and Ctrl + mouse wheel work.
 
 ## How it was made
 **This program was made in [Node.js](https://nodejs.org), Javascript and [FFmpeg](https://ffmpeg.org)**
@@ -87,10 +93,10 @@ In the test animations only Space, R, Q, Esc, F11 and Ctrl + mouse wheel work.
 ## AI disclosure
 
 - **AI only helped me build this layout for the readme and wrote controls.**
-- **The idea of this script was mine**
+- **The idea of this program was mine**
 - **The program code is ~99.9% made with AI. I only changed some colours or some setting in it because i don't really understand JavaScript**
 - **The test animations were my idea claude only built the code for it**
-- **The test animations are made with AI code.**
+- **The test animations and the quit menus screen are made with AI code.**
 
 ## Credits
 - [Claude](https://claude.com/product/claude-code) used for coding
@@ -98,4 +104,5 @@ In the test animations only Space, R, Q, Esc, F11 and Ctrl + mouse wheel work.
 - [Node.js](https://nodejs.org) needed for the program to run
 - [FFmpeg](https://ffmpeg.org) for playing videos
 - [Morevna Project](https://morevnaproject.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for test showed at the top and in the linux version
+- [The Matrix (1999)](https://www.imdb.com/title/tt0133093/), Warner Bros. Picture on the quit screen, not my own work
 - Me (Fish0969)

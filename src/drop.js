@@ -95,10 +95,11 @@ function openScreen(view, onInput) {
 const messageLines = (message) => (message ? [...message.split('\n').map((line) => [line, YELLOW]), ['']] : []);
 
 // Resolves to the dropped path or the typed name, or to null when the user quits.
-export async function askForVideo(message = '') {
+// `names` are videos that are ready to play.
+export async function askForVideo(message = '', names = []) {
   let typed = '';
   const answer = await openScreen(() => ({
-    lines: [['Drag a video into this window'], ['or type its name and press Enter'], [''], ['Esc or Backspace = back'], [''], ...messageLines(message)],
+    lines: [['Drag a video into this window'], ['or type its name and press Enter'], [''], ['Esc or Backspace = back'], [''], ...(names.length ? [[`Ready to play: ${names.slice(0, 6).join(', ')}`, GRAY], ['']] : []), ...messageLines(message)],
     typed,
   }), (input, finish) => {
     if (isBackspace(input) && !typed) return finish(null);

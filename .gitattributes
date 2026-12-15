@@ -1,5 +1,4 @@
 *.cmd text eol=crlf
 *.sh text eol=lf
-*.bash text eol=lf
 *.command text eol=lf
 *.py text eol=lf
