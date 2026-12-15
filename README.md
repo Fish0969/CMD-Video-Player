@@ -1,4 +1,4 @@
-# CMD Video Player
+# CMD Video Player (with audio)
  ### This is a program where you can play videos in your own CMD with only characters.
 
  ### The videos audio plays.
